@@ -1,0 +1,238 @@
+
+/* =================================
+   LIFEVERSE - GAME STYLES
+   ================================= */
+
+:root {
+    --background: #050a12;
+    --panel: rgba(10, 20, 32, 0.88);
+    --accent: #02f9fd;
+    --text: #ffffff;
+    --muted: #9aa9ba;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--background);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+    touch-action: none;
+    user-select: none;
+}
+
+button {
+    color: var(--text);
+    border: 1px solid rgba(2, 249, 253, 0.4);
+    background: rgba(8, 24, 38, 0.85);
+    border-radius: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    touch-action: none;
+}
+
+button:active {
+    background: rgba(2, 249, 253, 0.3);
+}
+
+/* Loading screen */
+
+#loading-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #050a12;
+}
+
+.loading-content {
+    width: 80%;
+    max-width: 320px;
+    text-align: center;
+}
+
+.loading-content h1 {
+    color: var(--accent);
+    font-size: 38px;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.loading-content p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 24px;
+}
+
+.loading-bar {
+    height: 5px;
+    width: 100%;
+    overflow: hidden;
+    background: #172333;
+    border-radius: 10px;
+}
+
+#loading-progress {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 0.3s ease;
+}
+
+/* Main game */
+
+#game-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+#game-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+#game-canvas canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* HUD */
+
+#game-hud {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    right: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    pointer-events: none;
+}
+
+#player-info,
+#player-status {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 16px;
+    background: var(--panel);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    font-size: 13px;
+}
+
+#game-time {
+    color: var(--accent);
+    font-weight: bold;
+}
+
+#game-day {
+    color: var(--muted);
+}
+
+#player-money {
+    font-weight: bold;
+    color: #63f5a5;
+}
+
+/* Touch controls */
+
+#touch-controls {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    right: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    pointer-events: none;
+}
+
+#movement-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    pointer-events: auto;
+}
+
+.movement-row {
+    display: flex;
+    gap: 8px;
+}
+
+#movement-controls button {
+    width: 52px;
+    height: 52px;
+    font-size: 19px;
+}
+
+#action-button {
+    width: 78px;
+    height: 55px;
+    font-size: 11px;
+    pointer-events: auto;
+}
+
+/* Pause menu */
+
+#pause-menu {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+}
+
+#pause-menu[hidden] {
+    display: none;
+}
+
+#pause-menu h2 {
+    color: var(--accent);
+}
+
+#resume-button {
+    padding: 14px 35px;
+}
+
+/* Landscape and mobile adjustments */
+
+@media (max-width: 600px) {
+    #game-hud {
+        top: 10px;
+        left: 10px;
+        right: 10px;
+    }
+
+    #touch-controls {
+        bottom: 12px;
+        left: 12px;
+        right: 12px;
+    }
+
+    #movement-controls button {
+        width: 46px;
+        height: 46px;
+    }
+}
