@@ -1,0 +1,16 @@
+
+{
+  "name": "LifeVerse",
+  "short_name": "LifeVerse",
+  "description": "Explore a living 3D world in Navapur.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#050a12",
+  "theme_color": "#050a12",
+  "categories": [
+    "games",
+    "entertainment"
+  ]
+}
