@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <meta name="theme-color" content="#050a12">
+    <meta name="description" content="LifeVerse - Explore a living 3D world.">
+
+    <title>LifeVerse</title>
+
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="css/game.css">
+
+</head>
+
+<body>
+
+    <!-- Game Loading Screen -->
+    <div id="loading-screen">
+        <div class="loading-content">
+            <h1>LifeVerse</h1>
+            <p>Entering Navapur...</p>
+            <div class="loading-bar">
+                <div id="loading-progress"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Game Container -->
+    <main id="game-container">
+
+        <!-- Three.js will render the 3D world here -->
+        <div id="game-canvas"></div>
+
+        <!-- Game HUD -->
+        <div id="game-hud">
+
+            <div id="player-info">
+                <span id="game-time">08:00 AM</span>
+                <span id="game-day">Day 1</span>
+            </div>
+
+            <div id="player-status">
+                <span id="player-money">₹ 0</span>
+            </div>
+
+        </div>
+
+        <!-- Touch Controls -->
+        <div id="touch-controls">
+
+            <div id="movement-controls">
+                <button id="move-forward" aria-label="Move forward">▲</button>
+
+                <div class="movement-row">
+                    <button id="move-left" aria-label="Move left">◀</button>
+                    <button id="move-backward" aria-label="Move backward">▼</button>
+                    <button id="move-right" aria-label="Move right">▶</button>
+                </div>
+            </div>
+
+            <button id="action-button">ACTION</button>
+
+        </div>
+
+        <!-- Pause Menu -->
+        <div id="pause-menu" hidden>
+            <h2>Game Paused</h2>
+            <button id="resume-button">Resume</button>
+        </div>
+
+    </main>
+
+    <script type="module" src="js/main.js"></script>
+
+</body>
+</html>
