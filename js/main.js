@@ -1,3 +1,4 @@
+
 import * as THREE from "../libraries/three/three.module.js";
 
 // ======================================
@@ -8,8 +9,14 @@ const loadingScreen = document.getElementById("loading-screen");
 const loadingProgress = document.getElementById("loading-progress");
 const gameCanvas = document.getElementById("game-canvas");
 
+const orientationScreen = document.getElementById("orientation-screen");
+const landscapeButton = document.getElementById("landscape-button");
+
 const joystick = document.getElementById("virtual-joystick");
 const joystickKnob = document.getElementById("joystick-knob");
+
+const cameraTouchArea = document.getElementById("camera-touch-area");
+const actionButton = document.getElementById("action-button");
 
 let scene;
 let camera;
@@ -24,8 +31,31 @@ const movement = {
 const MOVEMENT_SPEED = 4;
 const JOYSTICK_DEAD_ZONE = 0.08;
 
+// Independent pointer tracking.
+let joystickPointerId = null;
+let cameraPointerId = null;
+let actionPointerId = null;
+
+let actionPressed = false;
+
 let lastFrameTime = 0;
-let activePointerId = null;
+
+// ======================================
+// THIRD-PERSON CAMERA SETTINGS
+// ======================================
+
+let cameraYaw = 0;
+let cameraPitch = 0.35;
+
+const CAMERA_DISTANCE = 7;
+const CAMERA_SENSITIVITY = 0.006;
+
+const CAMERA_MIN_PITCH = -0.1;
+const CAMERA_MAX_PITCH = 1.0;
+
+// ======================================
+// LOADING
+// ======================================
 
 function updateLoadingProgress(value) {
     if (loadingProgress) {
@@ -33,8 +63,80 @@ function updateLoadingProgress(value) {
     }
 }
 
+// ======================================
+// LANDSCAPE ORIENTATION
+// ======================================
+
+function isLandscape() {
+    return window.innerWidth > window.innerHeight;
+}
+
+function updateOrientation() {
+    if (!orientationScreen) return;
+
+    orientationScreen.classList.toggle(
+        "visible",
+        !isLandscape()
+    );
+}
+
+async function requestLandscapeMode() {
+    try {
+        if (!document.fullscreenElement) {
+            if (document.documentElement.requestFullscreen) {
+                await document.documentElement.requestFullscreen();
+            }
+        }
+
+        if (
+            screen.orientation &&
+            screen.orientation.lock
+        ) {
+            await screen.orientation.lock("landscape");
+        }
+
+    } catch (error) {
+        console.warn(
+            "Automatic landscape lock unavailable. Rotate your phone manually.",
+            error
+        );
+    }
+
+    updateOrientation();
+}
+
+function setupOrientation() {
+    updateOrientation();
+
+    if (landscapeButton) {
+        landscapeButton.addEventListener(
+            "click",
+            requestLandscapeMode
+        );
+    }
+
+    window.addEventListener("resize", updateOrientation);
+
+    window.addEventListener(
+        "orientationchange",
+        updateOrientation
+    );
+
+    if (screen.orientation) {
+        screen.orientation.addEventListener(
+            "change",
+            updateOrientation
+        );
+    }
+}
+
+// ======================================
+// THREE.JS SCENE
+// ======================================
+
 function createScene() {
     scene = new THREE.Scene();
+
     scene.background = new THREE.Color(0x87ceeb);
 
     camera = new THREE.PerspectiveCamera(
@@ -43,9 +145,6 @@ function createScene() {
         0.1,
         500
     );
-
-    camera.position.set(0, 4, 8);
-    camera.lookAt(0, 0, 0);
 
     renderer = new THREE.WebGLRenderer({
         antialias: false,
@@ -66,6 +165,10 @@ function createScene() {
     updateLoadingProgress(30);
 }
 
+// ======================================
+// LIGHTING
+// ======================================
+
 function createLighting() {
     const ambientLight = new THREE.AmbientLight(
         0xffffff,
@@ -80,10 +183,15 @@ function createLighting() {
     );
 
     sunlight.position.set(5, 10, 5);
+
     scene.add(sunlight);
 
     updateLoadingProgress(55);
 }
+
+// ======================================
+// TEMPORARY TEST WORLD
+// ======================================
 
 function createTestWorld() {
     const groundGeometry = new THREE.PlaneGeometry(
@@ -103,6 +211,7 @@ function createTestWorld() {
 
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -1;
+
     scene.add(ground);
 
     const objectGeometry = new THREE.BoxGeometry(
@@ -143,25 +252,23 @@ function updateJoystick(event) {
     let dx = event.clientX - centerX;
     let dy = event.clientY - centerY;
 
-    const distance = Math.sqrt(dx * dx + dy * dy);
+    const distance = Math.hypot(dx, dy);
 
     if (distance > maxDistance) {
         const scale = maxDistance / distance;
+
         dx *= scale;
         dy *= scale;
     }
 
-    const knobX = dx;
-    const knobY = dy;
-
     joystickKnob.style.left =
-        `calc(50% + ${knobX}px)`;
+        `calc(50% + ${dx}px)`;
 
     joystickKnob.style.top =
-        `calc(50% + ${knobY}px)`;
+        `calc(50% + ${dy}px)`;
 
-    movement.x = knobX / maxDistance;
-    movement.y = knobY / maxDistance;
+    movement.x = dx / maxDistance;
+    movement.y = dy / maxDistance;
 
     if (Math.abs(movement.x) < JOYSTICK_DEAD_ZONE) {
         movement.x = 0;
@@ -173,7 +280,7 @@ function updateJoystick(event) {
 }
 
 function resetJoystick() {
-    activePointerId = null;
+    joystickPointerId = null;
 
     movement.x = 0;
     movement.y = 0;
@@ -185,17 +292,14 @@ function resetJoystick() {
 }
 
 function setupJoystick() {
-    if (!joystick || !joystickKnob) {
-        console.warn("Joystick elements not found.");
-        return;
-    }
+    if (!joystick || !joystickKnob) return;
 
     joystick.addEventListener("pointerdown", (event) => {
-        if (activePointerId !== null) return;
+        if (joystickPointerId !== null) return;
 
         event.preventDefault();
 
-        activePointerId = event.pointerId;
+        joystickPointerId = event.pointerId;
 
         joystick.setPointerCapture(event.pointerId);
 
@@ -203,27 +307,199 @@ function setupJoystick() {
     });
 
     joystick.addEventListener("pointermove", (event) => {
-        if (event.pointerId !== activePointerId) return;
+        if (event.pointerId !== joystickPointerId) return;
 
         event.preventDefault();
+
         updateJoystick(event);
     });
 
     joystick.addEventListener("pointerup", (event) => {
-        if (event.pointerId !== activePointerId) return;
+        if (event.pointerId !== joystickPointerId) return;
 
         resetJoystick();
     });
 
     joystick.addEventListener("pointercancel", (event) => {
-        if (event.pointerId !== activePointerId) return;
+        if (event.pointerId !== joystickPointerId) return;
 
         resetJoystick();
     });
 
     joystick.addEventListener("lostpointercapture", () => {
-        resetJoystick();
+        if (joystickPointerId !== null) {
+            resetJoystick();
+        }
     });
+}
+
+// ======================================
+// CAMERA DRAG CONTROLS
+// ======================================
+
+function setupCameraControls() {
+    if (!cameraTouchArea) return;
+
+    cameraTouchArea.addEventListener("pointerdown", (event) => {
+        if (cameraPointerId !== null) return;
+
+        event.preventDefault();
+
+        cameraPointerId = event.pointerId;
+
+        cameraTouchArea.setPointerCapture(event.pointerId);
+    });
+
+    cameraTouchArea.addEventListener("pointermove", (event) => {
+        if (event.pointerId !== cameraPointerId) return;
+
+        event.preventDefault();
+
+        cameraYaw -= event.movementX * CAMERA_SENSITIVITY;
+
+        cameraPitch += event.movementY * CAMERA_SENSITIVITY;
+
+        cameraPitch = THREE.MathUtils.clamp(
+            cameraPitch,
+            CAMERA_MIN_PITCH,
+            CAMERA_MAX_PITCH
+        );
+    });
+
+    cameraTouchArea.addEventListener("pointerup", (event) => {
+        if (event.pointerId !== cameraPointerId) return;
+
+        cameraPointerId = null;
+    });
+
+    cameraTouchArea.addEventListener("pointercancel", (event) => {
+        if (event.pointerId !== cameraPointerId) return;
+
+        cameraPointerId = null;
+    });
+
+    cameraTouchArea.addEventListener("lostpointercapture", () => {
+        cameraPointerId = null;
+    });
+}
+
+// ======================================
+// ACTION BUTTON
+// ======================================
+
+function setActionPressed(pressed) {
+    actionPressed = pressed;
+
+    if (actionButton) {
+        actionButton.classList.toggle(
+            "pressed",
+            pressed
+        );
+    }
+}
+
+function setupActionButton() {
+    if (!actionButton) return;
+
+    actionButton.addEventListener("pointerdown", (event) => {
+        if (actionPointerId !== null) return;
+
+        event.preventDefault();
+
+        actionPointerId = event.pointerId;
+
+        actionButton.setPointerCapture(event.pointerId);
+
+        setActionPressed(true);
+    });
+
+    actionButton.addEventListener("pointerup", (event) => {
+        if (event.pointerId !== actionPointerId) return;
+
+        actionPointerId = null;
+
+        setActionPressed(false);
+    });
+
+    actionButton.addEventListener("pointercancel", (event) => {
+        if (event.pointerId !== actionPointerId) return;
+
+        actionPointerId = null;
+
+        setActionPressed(false);
+    });
+
+    actionButton.addEventListener("lostpointercapture", () => {
+        actionPointerId = null;
+
+        setActionPressed(false);
+    });
+}
+
+// ======================================
+// THIRD-PERSON CAMERA FOLLOW
+// ======================================
+
+function updateCamera(deltaTime) {
+    if (!camera || !testObject) return;
+
+    const target = testObject.position.clone();
+
+    target.y += 0.45;
+
+    const horizontalDistance =
+        CAMERA_DISTANCE * Math.cos(cameraPitch);
+
+    const desiredPosition = new THREE.Vector3(
+        target.x + Math.sin(cameraYaw) * horizontalDistance,
+        target.y + Math.sin(cameraPitch) * CAMERA_DISTANCE,
+        target.z + Math.cos(cameraYaw) * horizontalDistance
+    );
+
+    const smoothing = 1 - Math.exp(-8 * deltaTime);
+
+    camera.position.lerp(
+        desiredPosition,
+        smoothing
+    );
+
+    camera.lookAt(target);
+}
+
+// ======================================
+// CAMERA-RELATIVE MOVEMENT
+// ======================================
+
+function updateMovement(deltaTime) {
+    if (!testObject) return;
+
+    const forwardInput = -movement.y;
+    const rightInput = movement.x;
+
+    const moveX =
+        Math.cos(cameraYaw) * rightInput +
+        Math.sin(cameraYaw) * forwardInput;
+
+    const moveZ =
+        Math.sin(cameraYaw) * rightInput -
+        Math.cos(cameraYaw) * forwardInput;
+
+    const length = Math.hypot(moveX, moveZ);
+
+    const normaliser = length > 1 ? 1 / length : 1;
+
+    testObject.position.x +=
+        moveX * normaliser * MOVEMENT_SPEED * deltaTime;
+
+    testObject.position.z +=
+        moveZ * normaliser * MOVEMENT_SPEED * deltaTime;
+
+    if (length > 0.1) {
+        testObject.rotation.y = Math.atan2(
+            moveX,
+            -moveZ
+        );
+    }
 }
 
 // ======================================
@@ -239,19 +515,15 @@ function animate(currentTime = 0) {
 
     lastFrameTime = currentTime;
 
-    if (testObject) {
-        testObject.position.x +=
-            movement.x * MOVEMENT_SPEED * deltaTime;
-
-        testObject.position.z +=
-            movement.y * MOVEMENT_SPEED * deltaTime;
-
-        testObject.rotation.y += 0.01;
-        testObject.rotation.x += 0.004;
-    }
+    updateMovement(deltaTime);
+    updateCamera(deltaTime);
 
     renderer.render(scene, camera);
 }
+
+// ======================================
+// RESIZE
+// ======================================
 
 function handleResize() {
     if (!camera || !renderer) return;
@@ -265,6 +537,8 @@ function handleResize() {
         window.innerWidth,
         window.innerHeight
     );
+
+    updateOrientation();
 }
 
 // ======================================
@@ -279,9 +553,14 @@ function startGame() {
         createLighting();
         createTestWorld();
 
+        setupOrientation();
         setupJoystick();
+        setupCameraControls();
+        setupActionButton();
 
         updateLoadingProgress(100);
+
+        updateCamera(1 / 60);
 
         animate();
 
@@ -292,10 +571,16 @@ function startGame() {
         window.addEventListener("resize", handleResize);
 
         console.log("LifeVerse engine initialised.");
-        console.log("Virtual joystick initialised.");
+        console.log("Landscape orientation handler initialised.");
+        console.log("Joystick input initialised.");
+        console.log("Camera drag input initialised.");
+        console.log("ACTION input initialised.");
 
     } catch (error) {
-        console.error("LifeVerse initialisation failed:", error);
+        console.error(
+            "LifeVerse initialisation failed:",
+            error
+        );
 
         if (loadingScreen) {
             loadingScreen.innerHTML =
