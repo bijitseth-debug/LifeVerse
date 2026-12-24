@@ -164,23 +164,30 @@ button:active {
     pointer-events: none;
 }
 
-#movement-controls {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
+#virtual-joystick {
+    position: relative;
+    width: 116px;
+    height: 116px;
+    border-radius: 50%;
+    border: 2px solid rgba(2, 249, 253, 0.55);
+    background: rgba(8, 24, 38, 0.45);
+    box-shadow: 0 0 18px rgba(2, 249, 253, 0.12);
     pointer-events: auto;
+    touch-action: none;
 }
 
-.movement-row {
-    display: flex;
-    gap: 8px;
-}
-
-#movement-controls button {
-    width: 52px;
-    height: 52px;
-    font-size: 19px;
+#joystick-knob {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.7);
+    background: rgba(2, 249, 253, 0.65);
+    box-shadow: 0 0 12px rgba(2, 249, 253, 0.35);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
 }
 
 #action-button {
@@ -225,9 +232,15 @@ button:active {
         right: 10px;
     }
 
-    #touch-controls {
-        bottom: 12px;
-        left: 12px;
+    #virtual-joystick {
+    width: 108px;
+    height: 108px;
+}
+
+#joystick-knob {
+    width: 46px;
+    height: 46px;
+}
         right: 12px;
     }
 
