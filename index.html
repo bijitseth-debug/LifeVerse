@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 
     <meta name="theme-color" content="#050a12">
     <meta name="description" content="LifeVerse - Explore a living 3D world.">
@@ -12,10 +12,22 @@
 
     <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="css/game.css">
-
 </head>
 
 <body>
+
+    <!-- Landscape Orientation Screen -->
+    <div id="orientation-screen">
+        <div class="orientation-content">
+            <div class="orientation-icon">↻</div>
+            <h1>Rotate Your Device</h1>
+            <p>LifeVerse is designed for landscape gameplay.</p>
+            <button id="landscape-button">ENTER LANDSCAPE</button>
+            <p class="orientation-hint">
+                If automatic rotation is unavailable, rotate your phone manually.
+            </p>
+        </div>
+    </div>
 
     <!-- Game Loading Screen -->
     <div id="loading-screen">
@@ -28,11 +40,15 @@
         </div>
     </div>
 
-    <!-- Main Game Container -->
+    <!-- Main Game -->
     <main id="game-container">
 
-        <!-- Three.js will render the 3D world here -->
+        <!-- 3D Rendering -->
         <div id="game-canvas"></div>
+
+        <!-- Camera Drag Area -->
+        <div id="camera-touch-area"
+             aria-label="Camera control area"></div>
 
         <!-- Game HUD -->
         <div id="game-hud">
@@ -48,18 +64,20 @@
 
         </div>
 
-        
-<!-- Touch Controls -->
-<div id="touch-controls">
+        <!-- Touch Controls -->
+        <div id="touch-controls">
 
-    <div id="virtual-joystick" aria-label="Movement joystick">
-        <div id="joystick-knob"></div>
-    </div>
+            <div id="virtual-joystick"
+                 aria-label="Movement joystick">
+                <div id="joystick-knob"></div>
+            </div>
 
-    <button id="action-button">ACTION</button>
+            <button id="action-button"
+                    type="button">
+                ACTION
+            </button>
 
-</div>
-        
+        </div>
 
         <!-- Pause Menu -->
         <div id="pause-menu" hidden>
