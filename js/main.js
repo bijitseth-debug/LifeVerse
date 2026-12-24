@@ -1,4 +1,3 @@
-
 import * as THREE from "../libraries/three/three.module.js";
 
 // ======================================
@@ -9,10 +8,24 @@ const loadingScreen = document.getElementById("loading-screen");
 const loadingProgress = document.getElementById("loading-progress");
 const gameCanvas = document.getElementById("game-canvas");
 
+const joystick = document.getElementById("virtual-joystick");
+const joystickKnob = document.getElementById("joystick-knob");
+
 let scene;
 let camera;
 let renderer;
 let testObject;
+
+const movement = {
+    x: 0,
+    y: 0
+};
+
+const MOVEMENT_SPEED = 4;
+const JOYSTICK_DEAD_ZONE = 0.08;
+
+let lastFrameTime = 0;
+let activePointerId = null;
 
 function updateLoadingProgress(value) {
     if (loadingProgress) {
@@ -113,10 +126,126 @@ function createTestWorld() {
     updateLoadingProgress(80);
 }
 
-function animate() {
+// ======================================
+// VIRTUAL JOYSTICK
+// ======================================
+
+function updateJoystick(event) {
+    if (!joystick || !joystickKnob) return;
+
+    const rect = joystick.getBoundingClientRect();
+
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+
+    const maxDistance = rect.width * 0.32;
+
+    let dx = event.clientX - centerX;
+    let dy = event.clientY - centerY;
+
+    const distance = Math.sqrt(dx * dx + dy * dy);
+
+    if (distance > maxDistance) {
+        const scale = maxDistance / distance;
+        dx *= scale;
+        dy *= scale;
+    }
+
+    const knobX = dx;
+    const knobY = dy;
+
+    joystickKnob.style.left =
+        `calc(50% + ${knobX}px)`;
+
+    joystickKnob.style.top =
+        `calc(50% + ${knobY}px)`;
+
+    movement.x = knobX / maxDistance;
+    movement.y = knobY / maxDistance;
+
+    if (Math.abs(movement.x) < JOYSTICK_DEAD_ZONE) {
+        movement.x = 0;
+    }
+
+    if (Math.abs(movement.y) < JOYSTICK_DEAD_ZONE) {
+        movement.y = 0;
+    }
+}
+
+function resetJoystick() {
+    activePointerId = null;
+
+    movement.x = 0;
+    movement.y = 0;
+
+    if (joystickKnob) {
+        joystickKnob.style.left = "50%";
+        joystickKnob.style.top = "50%";
+    }
+}
+
+function setupJoystick() {
+    if (!joystick || !joystickKnob) {
+        console.warn("Joystick elements not found.");
+        return;
+    }
+
+    joystick.addEventListener("pointerdown", (event) => {
+        if (activePointerId !== null) return;
+
+        event.preventDefault();
+
+        activePointerId = event.pointerId;
+
+        joystick.setPointerCapture(event.pointerId);
+
+        updateJoystick(event);
+    });
+
+    joystick.addEventListener("pointermove", (event) => {
+        if (event.pointerId !== activePointerId) return;
+
+        event.preventDefault();
+        updateJoystick(event);
+    });
+
+    joystick.addEventListener("pointerup", (event) => {
+        if (event.pointerId !== activePointerId) return;
+
+        resetJoystick();
+    });
+
+    joystick.addEventListener("pointercancel", (event) => {
+        if (event.pointerId !== activePointerId) return;
+
+        resetJoystick();
+    });
+
+    joystick.addEventListener("lostpointercapture", () => {
+        resetJoystick();
+    });
+}
+
+// ======================================
+// GAME LOOP
+// ======================================
+
+function animate(currentTime = 0) {
     requestAnimationFrame(animate);
 
+    const deltaTime = lastFrameTime
+        ? Math.min((currentTime - lastFrameTime) / 1000, 0.05)
+        : 0;
+
+    lastFrameTime = currentTime;
+
     if (testObject) {
+        testObject.position.x +=
+            movement.x * MOVEMENT_SPEED * deltaTime;
+
+        testObject.position.z +=
+            movement.y * MOVEMENT_SPEED * deltaTime;
+
         testObject.rotation.y += 0.01;
         testObject.rotation.x += 0.004;
     }
@@ -138,6 +267,10 @@ function handleResize() {
     );
 }
 
+// ======================================
+// START GAME
+// ======================================
+
 function startGame() {
     try {
         updateLoadingProgress(10);
@@ -145,6 +278,8 @@ function startGame() {
         createScene();
         createLighting();
         createTestWorld();
+
+        setupJoystick();
 
         updateLoadingProgress(100);
 
@@ -157,6 +292,8 @@ function startGame() {
         window.addEventListener("resize", handleResize);
 
         console.log("LifeVerse engine initialised.");
+        console.log("Virtual joystick initialised.");
+
     } catch (error) {
         console.error("LifeVerse initialisation failed:", error);
 
