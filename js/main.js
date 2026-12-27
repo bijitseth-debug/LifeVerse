@@ -23,6 +23,11 @@ let camera;
 let renderer;
 let testObject;
 
+let playerCharacter = null;
+let animationMixer = null;
+let characterAnimations = {};
+let activeAnimation = null;
+let characterLoaded = false;
 const movement = {
     x: 0,
     y: 0
