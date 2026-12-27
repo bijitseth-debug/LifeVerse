@@ -202,7 +202,7 @@ function loadPlayerCharacter() {
         const loader = new GLTFLoader();
 
         loader.load(
-            "../assets/characters/man-base-character-pack.glb",
+            new URL("../assets/characters/man-base-character-pack.glb", import.meta.url).href,,
 
             (gltf) => {
                 playerCharacter = gltf.scene;
