@@ -539,7 +539,7 @@ function updateCamera(deltaTime) {
 
 function updateMovement(deltaTime) {
     if (!testObject) return;
-
+if (!playerCharacter) return;
     const forwardInput = -movement.y;
     const rightInput = movement.x;
 
@@ -556,14 +556,14 @@ function updateMovement(deltaTime) {
     const normaliser = length > 1 ? 1 / length : 1;
 
     testObject.position.x +=
-        moveX * normaliser * MOVEMENT_SPEED * deltaTime;
+       playerCharacter.position.x
 
-    testObject.position.z +=
+    playerCharacter.position.z+=
         moveZ * normaliser * MOVEMENT_SPEED * deltaTime;
 
     if (length > 0.1) {
         testObject.rotation.y = Math.atan2(
-            moveX,
+            playerCharacter.rotation.y
             -moveZ
         );
     }
