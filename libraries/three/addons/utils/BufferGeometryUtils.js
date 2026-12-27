@@ -14,7 +14,7 @@ import {
 	Uint32BufferAttribute,
 	Vector3,
 	Vector4,
-} from '../../three.module.js';
+} from 'three';
 
 /**
  * @module BufferGeometryUtils
@@ -149,6 +149,7 @@ function computeMikkTSpaceTangents( geometry, MikkTSpace, negateSign = true ) {
 	return geometry;
 
 }
+
 /**
  * Merges a set of geometries into a single instance. All geometries must have compatible attributes.
  *
@@ -283,8 +284,155 @@ function mergeGeometries( geometries, useGroups = false ) {
 
 		}
 
-  }
-  
+	}
+
+	// merge indices
+
+	if ( isIndexed ) {
+
+		let indexOffset = 0;
+		const mergedIndex = [];
+
+		for ( let i = 0; i < geometries.length; ++ i ) {
+
+			const index = geometries[ i ].index;
+
+			for ( let j = 0; j < index.count; ++ j ) {
+
+				mergedIndex.push( index.getX( j ) + indexOffset );
+
+			}
+
+			indexOffset += geometries[ i ].attributes.position.count;
+
+		}
+
+		mergedGeometry.setIndex( mergedIndex );
+
+	}
+
+	// merge attributes
+
+	for ( const name in attributes ) {
+
+		const mergedAttribute = mergeAttributes( attributes[ name ] );
+
+		if ( ! mergedAttribute ) {
+
+			console.error( 'THREE.BufferGeometryUtils: .mergeGeometries() failed while trying to merge the ' + name + ' attribute.' );
+			return null;
+
+		}
+
+		mergedGeometry.setAttribute( name, mergedAttribute );
+
+	}
+
+	// merge morph attributes
+
+	for ( const name in morphAttributes ) {
+
+		const numMorphTargets = morphAttributes[ name ][ 0 ].length;
+		if ( numMorphTargets === 0 ) continue;
+
+		mergedGeometry.morphAttributes = mergedGeometry.morphAttributes || {};
+		mergedGeometry.morphAttributes[ name ] = [];
+
+		for ( let i = 0; i < numMorphTargets; ++ i ) {
+
+			const morphAttributesToMerge = [];
+
+			for ( let j = 0; j < morphAttributes[ name ].length; ++ j ) {
+
+				morphAttributesToMerge.push( morphAttributes[ name ][ j ][ i ] );
+
+			}
+
+			const mergedMorphAttribute = mergeAttributes( morphAttributesToMerge );
+
+			if ( ! mergedMorphAttribute ) {
+
+				console.error( 'THREE.BufferGeometryUtils: .mergeGeometries() failed while trying to merge the ' + name + ' morphAttribute.' );
+				return null;
+
+			}
+
+			mergedGeometry.morphAttributes[ name ].push( mergedMorphAttribute );
+
+		}
+
+	}
+
+	return mergedGeometry;
+
+}
+
+/**
+ * Merges a set of attributes into a single instance. All attributes must have compatible properties and types.
+ * Instances of {@link InterleavedBufferAttribute} are not supported.
+ *
+ * @param {Array<BufferAttribute>} attributes - The attributes to merge.
+ * @return {?BufferAttribute} The merged attribute. Returns `null` if the merge does not succeed.
+ */
+function mergeAttributes( attributes ) {
+
+	let TypedArray;
+	let itemSize;
+	let normalized;
+	let gpuType = - 1;
+	let arrayLength = 0;
+
+	for ( let i = 0; i < attributes.length; ++ i ) {
+
+		const attribute = attributes[ i ];
+
+		if ( TypedArray === undefined ) TypedArray = attribute.array.constructor;
+		if ( TypedArray !== attribute.array.constructor ) {
+
+			console.error( 'THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.array must be of consistent array types across matching attributes.' );
+			return null;
+
+		}
+
+		if ( itemSize === undefined ) itemSize = attribute.itemSize;
+		if ( itemSize !== attribute.itemSize ) {
+
+			console.error( 'THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.itemSize must be consistent across matching attributes.' );
+			return null;
+
+		}
+
+		if ( normalized === undefined ) normalized = attribute.normalized;
+		if ( normalized !== attribute.normalized ) {
+
+			console.error( 'THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.normalized must be consistent across matching attributes.' );
+			return null;
+
+		}
+
+		const attributeGpuType = attribute.isInterleavedBufferAttribute ? FloatType : attribute.gpuType;
+
+		if ( gpuType === - 1 ) gpuType = attributeGpuType;
+		if ( gpuType !== attributeGpuType ) {
+
+			console.error( 'THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.gpuType must be consistent across matching attributes.' );
+			return null;
+
+		}
+
+		arrayLength += attribute.count * itemSize;
+
+	}
+
+	const array = new TypedArray( arrayLength );
+	const result = new BufferAttribute( array, itemSize, normalized );
+	let offset = 0;
+
+	for ( let i = 0; i < attributes.length; ++ i ) {
+
+		const attribute = attributes[ i ];
+		if ( attribute.isInterleavedBufferAttribute ) {
+
 			const tupleOffset = offset / itemSize;
 			for ( let j = 0, l = attribute.count; j < l; j ++ ) {
 
@@ -316,6 +464,7 @@ function mergeGeometries( geometries, useGroups = false ) {
 	return result;
 
 }
+
 /**
  * Performs a deep clone of the given buffer attribute.
  *
@@ -587,8 +736,9 @@ function mergeVertices( geometry, tolerance = 1e-4 ) {
 
 		offset += itemSize;
 
-  }
-  // deduplicate via open-addressed hash table (0xffffffff means empty)
+	}
+
+	// deduplicate via open-addressed hash table (0xffffffff means empty)
 	let tableSize = 1;
 	while ( tableSize < sourceCount * 2 ) tableSize <<= 1;
 	const tableMask = tableSize - 1;
@@ -743,8 +893,9 @@ function toTrianglesDrawMode( geometry, drawMode ) {
 
 			}
 
-    }
-    //
+		}
+
+		//
 
 		const numberOfTriangles = index.count - 2;
 		const newIndices = [];
@@ -908,8 +1059,9 @@ function computeMorphedAttributes( object ) {
 
 			}
 
-    }
-    modifiedAttributeArray[ a * 3 + 0 ] = _vA.x;
+		}
+
+		modifiedAttributeArray[ a * 3 + 0 ] = _vA.x;
 		modifiedAttributeArray[ a * 3 + 1 ] = _vA.y;
 		modifiedAttributeArray[ a * 3 + 2 ] = _vA.z;
 		modifiedAttributeArray[ b * 3 + 0 ] = _vB.x;
@@ -1021,8 +1173,9 @@ function computeMorphedAttributes( object ) {
 
 			}
 
-    }
-    } else {
+		}
+
+	} else {
 
 		// non-indexed buffer geometry
 
@@ -1133,8 +1286,9 @@ function mergeGroups( geometry ) {
 		console.warn( 'THREE.BufferGeometryUtils.mergeGroups(): No groups are defined. Nothing to merge.' );
 		return geometry;
 
-  }
-  let groups = geometry.groups;
+	}
+
+	let groups = geometry.groups;
 
 	// sort groups by material index
 
@@ -1295,8 +1449,8 @@ function toCreasedNormals( geometry, creaseAngle = Math.PI / 3 /* 60 degrees */,
 		faceNormals[ 3 * f + 1 ] = ny * invLength;
 		faceNormals[ 3 * f + 2 ] = nz * invLength;
 
-  }
-  
+	}
+
 	// assign an id to each vertex, sharing the id between vertices with the same
 	// quantized position via an open-addressed hash table (slots hold id + 1, 0 means empty)
 	const vertexIds = new Int32Array( vertexCount );
@@ -1437,7 +1591,6 @@ function remapAttribute( attribute, sourceIndices, buffers = new Map() ) {
 
 			for ( let j = 0; j < stride; j ++ ) array[ i * stride + j ] = source.array[ sourceIndices[ i ] * stride + j ];
 
-      
 		}
 
 		data = interleaved
