@@ -585,6 +585,9 @@ function animate(currentTime = 0) {
     lastFrameTime = currentTime;
 
     updateMovement(deltaTime);
+        if (animationMixer) {
+        animationMixer.update(deltaTime);
+        }
     updateCamera(deltaTime);
 
     renderer.render(scene, camera);
