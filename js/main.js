@@ -202,7 +202,7 @@ function loadPlayerCharacter() {
         const loader = new GLTFLoader();
 
         loader.load(
-            "../LifeVerse/assets/characters/man-base-character-pack.glb",
+            "../assets/characters/man-base-character-pack.glb",
 
             (gltf) => {
                 playerCharacter = gltf.scene;
