@@ -193,7 +193,85 @@ function createLighting() {
 
     updateLoadingProgress(55);
 }
+// ======================================
+// PLAYER CHARACTER LOADER
+// ======================================
 
+function loadPlayerCharacter() {
+    return new Promise((resolve) => {
+        const loader = new GLTFLoader();
+
+        loader.load(
+            "../LifeVerse/assets/characters/man-base-character-pack.glb",
+
+            (gltf) => {
+                playerCharacter = gltf.scene;
+
+                playerCharacter.position.set(0, 0, 0);
+
+                playerCharacter.scale.setScalar(1);
+
+                playerCharacter.traverse((child) => {
+                    if (child.isMesh) {
+                        child.castShadow = true;
+                        child.receiveShadow = true;
+                    }
+                });
+
+                scene.add(playerCharacter);
+
+                animationMixer = new THREE.AnimationMixer(
+                    playerCharacter
+                );
+
+                gltf.animations.forEach((clip) => {
+                    const name = clip.name.toLowerCase();
+
+                    if (name.includes("idle")) {
+                        characterAnimations.idle = clip;
+                    } else if (name.includes("walk")) {
+                        characterAnimations.walk = clip;
+                    } else if (name.includes("sprint")) {
+                        characterAnimations.sprint = clip;
+                    } else if (name.includes("run")) {
+                        characterAnimations.run = clip;
+                    } else if (name.includes("jump")) {
+                        characterAnimations.jump = clip;
+                    }
+                });
+
+                characterLoaded = true;
+
+                console.log(
+                    "Player character loaded.",
+                    gltf.animations.map((clip) => clip.name)
+                );
+
+                resolve(true);
+            },
+
+            (progress) => {
+                if (progress.total > 0) {
+                    const percentage =
+                        (progress.loaded / progress.total) * 100;
+
+                    console.log(
+                        `Character loading: ${percentage.toFixed(0)}%`
+                    );
+                }
+            },
+
+            (error) => {
+                console.error(
+                    "Character loading failed:",
+                    error
+                );
+
+                resolve(false);
+            }
+        );
+    });
+}
 // ======================================
 // TEMPORARY TEST WORLD
 // ======================================
