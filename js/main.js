@@ -537,9 +537,7 @@ function updateCamera(deltaTime) {
 // CAMERA-RELATIVE MOVEMENT
 // ======================================
 function updateMovement(deltaTime) {
-    if (animationMixer) {
-    animationMixer.update(deltaTime);
-    }
+
     if (!playerCharacter) return;
 
     const forwardInput = -movement.y;
