@@ -624,6 +624,7 @@ function startGame() {
         setupJoystick();
         setupCameraControls();
         setupActionButton();
+        loadPlayerCharacter();
 
         updateLoadingProgress(100);
 
