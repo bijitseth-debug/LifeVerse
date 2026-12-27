@@ -1,5 +1,4 @@
-
-import * as THREE from "../libraries/three/three.module.js";
+import { GLTFLoader } from "../libraries/three/addons/loaders/GLTFLoader.js";
 
 // ======================================
 // LIFEVERSE — MAIN ENTRY POINT
