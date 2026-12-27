@@ -508,9 +508,9 @@ function setupActionButton() {
 // ======================================
 
 function updateCamera(deltaTime) {
-    if (!camera || !testObject) return;
+    if (!camera || !playerCharacter) return;
 
-    const target = testObject.position.clone();
+    const target = playerCharacter.position.clone();
 
     target.y += 0.45;
 
