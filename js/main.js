@@ -298,22 +298,22 @@ function createTestWorld() {
     scene.add(ground);
 
     const objectGeometry = new THREE.BoxGeometry(
-        1.5,
-        1.5,
-        1.5
-    );
+    1.5,
+    1.5,
+    1.5
+);
 
-    const objectMaterial = new THREE.MeshStandardMaterial({
-        color: 0x02f9fd,
-        roughness: 0.5
-    });
+const objectMaterial = new THREE.MeshStandardMaterial({
+    color: 0x02f9fd,
+    roughness: 0.5
+});
 
-    testObject = new THREE.Mesh(
-        objectGeometry,
-        objectMaterial
-    );
+testObject = new THREE.Mesh(
+    objectGeometry,
+    objectMaterial
+);
 
-    scene.add(testObject);
+scene.add(testObject);
 
     updateLoadingProgress(80);
 }
