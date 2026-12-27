@@ -99,24 +99,6 @@ function retarget( target, source, options = {} ) {
 		}
 
 	}
-	
-	if ( options.preserveBoneMatrix ) {
-
-		// reset matrix
-
-		target.updateMatrixWorld();
-
-		target.matrixWorld.identity();
-
-		// reset children matrix
-
-		for ( let i = 0; i < target.children.length; ++ i ) {
-
-			target.children[ i ].updateMatrixWorld( true );
-
-		}
-
-	}
 
 	for ( let i = 0; i < bones.length; ++ i ) {
 
@@ -165,7 +147,15 @@ function retarget( target, source, options = {} ) {
 
 			}
 
-              globalMatrix.elements[ 14 ] *= options.scale * options.hipInfluence.z;
+			globalMatrix.copyPosition( relativeMatrix );
+
+		}
+
+		if ( name === options.hip ) {
+
+			globalMatrix.elements[ 12 ] *= options.scale * options.hipInfluence.x;
+			globalMatrix.elements[ 13 ] *= options.scale * options.hipInfluence.y;
+			globalMatrix.elements[ 14 ] *= options.scale * options.hipInfluence.z;
 
 			if ( options.hipPosition !== undefined ) {
 
@@ -220,6 +210,7 @@ function retarget( target, source, options = {} ) {
 	}
 
 }
+
 /**
  * Retargets the animation clip of the source to the target 3D object.
  *
