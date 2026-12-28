@@ -569,7 +569,7 @@ function updateMovement(deltaTime) {
     
     if (!playerCharacter) return;
 
-    const forwardInput = movement.y;
+    const forwardInput = -movement.y;
     const rightInput = movement.x;
 
     const moveX =
