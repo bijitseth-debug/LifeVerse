@@ -589,7 +589,7 @@ function updateMovement(deltaTime) {
 
     playerCharacter.position.z +=
         moveZ * normaliser * MOVEMENT_SPEED * deltaTime;
-
+    playCharacterAnimation(length > 0.1 ? "walk" : "idle");
     if (length > 0.1) {
         playerCharacter.rotation.y = Math.atan2(
             moveX,
