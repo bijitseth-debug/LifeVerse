@@ -273,6 +273,34 @@ function loadPlayerCharacter() {
     });
 }
 // ======================================
+// CHARACTER ANIMATION CONTROLLER
+// ======================================
+
+function playCharacterAnimation(name, fadeDuration = 0.2) {
+    if (!characterLoaded || !animationMixer) return;
+
+    const clip = characterAnimations[name];
+
+    if (!clip) {
+        console.warn(`Animation not found: ${name}`);
+        return;
+    }
+
+    const nextAction = animationMixer.clipAction(clip);
+
+    if (activeAnimation === nextAction) return;
+
+    if (activeAnimation) {
+        activeAnimation.fadeOut(fadeDuration);
+    }
+
+    nextAction.reset();
+    nextAction.fadeIn(fadeDuration);
+    nextAction.play();
+
+    activeAnimation = nextAction;
+}
+// ======================================
 // TEMPORARY TEST WORLD
 // ======================================
 
