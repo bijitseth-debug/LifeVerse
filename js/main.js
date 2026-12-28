@@ -307,8 +307,8 @@ function playCharacterAnimation(name, fadeDuration = 0.2) {
 
 function createTestWorld() {
     const groundGeometry = new THREE.PlaneGeometry(
-        1000,
-        1000
+        80,
+        80
     );
 
     const groundMaterial = new THREE.MeshStandardMaterial({
