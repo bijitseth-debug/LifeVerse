@@ -241,6 +241,7 @@ function loadPlayerCharacter() {
                 });
 
                 characterLoaded = true;
+                playCharacterAnimation("idle");
 
                 console.log(
                     "Player character loaded.",
