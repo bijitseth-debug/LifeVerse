@@ -593,7 +593,7 @@ function updateMovement(deltaTime) {
     if (length > 0.1) {
         playerCharacter.rotation.y = Math.atan2(
             moveX,
-            -moveZ
+            moveZ
         );
     }
 }
