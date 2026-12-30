@@ -573,12 +573,12 @@ function updateMovement(deltaTime) {
     const rightInput = movement.x;
 
     const moveX =
-        Math.cos(cameraYaw) * rightInput +
-        Math.sin(cameraYaw) * forwardInput;
+    Math.cos(cameraYaw) * rightInput -
+    Math.sin(cameraYaw) * forwardInput;
 
-    const moveZ =
-        Math.sin(cameraYaw) * rightInput -
-        Math.cos(cameraYaw) * forwardInput;
+const moveZ =
+    -Math.sin(cameraYaw) * rightInput -
+    Math.cos(cameraYaw) * forwardInput;
 
     const length = Math.hypot(moveX, moveZ);
 
