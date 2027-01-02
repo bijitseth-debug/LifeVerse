@@ -258,13 +258,10 @@ gltf.animations.forEach((clip) => {
 });
                 
 
-                characterLoaded = true;
-                playCharacterAnimation("idle");
+                const animationName =
+    length > 0.1 ? "walk" : "idle";
 
-                console.log(
-    "Player character loaded.",
-    gltf.animations.map((clip) => clip.name)
-);
+playCharacterAnimation(animationName);
 
 resolve(true);
             },
