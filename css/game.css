@@ -67,14 +67,19 @@ button:active {
     display: flex;
 }
 
-.orientation-content {
-    width: 100%;
-    max-width: 360px;
-}
+            <div id="left-controls">
 
-.orientation-icon {
-    color: var(--accent);
-    font-size: 64px;
+                <button id="sprint-button"
+                        type="button">
+                    SPRINT
+                </button>
+
+                <div id="virtual-joystick"
+                     aria-label="Movement joystick">
+                    <div id="joystick-knob"></div>
+                </div>
+
+            </div>
     margin-bottom: 16px;
 }
 
