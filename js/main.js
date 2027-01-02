@@ -259,12 +259,40 @@ gltf.animations.forEach((clip) => {
                 playCharacterAnimation("idle");
 
                 console.log(
-                    "Player character loaded.",
-                    gltf.animations.map((clip) => clip.name)
-                );
+    "Player character loaded.",
+    gltf.animations.map((clip) => clip.name)
+);
 
-                resolve(true);
-            },
+const diagnosticPanel = document.createElement("div");
+
+diagnosticPanel.id = "animation-diagnostic";
+diagnosticPanel.textContent =
+    "ANIMATION CLIPS\n\n" +
+    gltf.animations.map((clip, index) =>
+        `${index + 1}. ${clip.name} (${clip.duration.toFixed(2)}s)`
+    ).join("\n");
+
+diagnosticPanel.style.cssText = `
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    z-index: 9999;
+    max-width: 45vw;
+    max-height: 65vh;
+    overflow-y: auto;
+    padding: 12px;
+    background: rgba(0, 0, 0, 0.9);
+    color: #00f9ff;
+    font: 12px monospace;
+    white-space: pre-wrap;
+    pointer-events: none;
+    border: 1px solid #00f9ff;
+    border-radius: 8px;
+`;
+
+document.body.appendChild(diagnosticPanel);
+
+resolve(true);
 
             (progress) => {
                 if (progress.total > 0) {
