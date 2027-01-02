@@ -41,7 +41,8 @@ const JOYSTICK_DEAD_ZONE = 0.08;
 let joystickPointerId = null;
 let cameraPointerId = null;
 let actionPointerId = null;
-
+let sprintPointerId = null;
+let sprintPressed = false;
 let actionPressed = false;
 
 let lastFrameTime = 0;
