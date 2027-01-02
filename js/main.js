@@ -664,11 +664,8 @@ const moveZ =
 
     playerCharacter.position.z +=
         moveZ * normaliser * MOVEMENT_SPEED * deltaTime;
-    let animationName = "idle";
-
-if (length > 0.1) {
-    animationName = length > 0.65 ? "run" : "walk";
-}
+    const animationName =
+    length > 0.1 ? "walk" : "idle";
 
 playCharacterAnimation(animationName);
     if (length > 0.1) {
