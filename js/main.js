@@ -667,7 +667,13 @@ const moveZ =
 
     playerCharacter.position.z +=
         moveZ * normaliser * MOVEMENT_SPEED * deltaTime;
-    playCharacterAnimation(length > 0.1 ? "walk" : "idle");
+    let animationName = "idle";
+
+if (length > 0.1) {
+    animationName = length > 0.65 ? "run" : "walk";
+}
+
+playCharacterAnimation(animationName);
     if (length > 0.1) {
         playerCharacter.rotation.y = Math.atan2(
             moveX,
