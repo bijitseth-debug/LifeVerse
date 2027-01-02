@@ -608,6 +608,55 @@ function setupActionButton() {
         setActionPressed(false);
     });
 }
+// ======================================
+// SPRINT BUTTON
+// ======================================
+
+function setSprintPressed(pressed) {
+    sprintPressed = pressed;
+
+    if (sprintButton) {
+        sprintButton.classList.toggle(
+            "pressed",
+            pressed
+        );
+    }
+}
+
+function setupSprintButton() {
+    if (!sprintButton) return;
+
+    sprintButton.addEventListener("pointerdown", (event) => {
+        if (sprintPointerId !== null) return;
+
+        event.preventDefault();
+
+        sprintPointerId = event.pointerId;
+
+        sprintButton.setPointerCapture(event.pointerId);
+
+        setSprintPressed(true);
+    });
+
+    sprintButton.addEventListener("pointerup", (event) => {
+        if (event.pointerId !== sprintPointerId) return;
+
+        sprintPointerId = null;
+        setSprintPressed(false);
+    });
+
+    sprintButton.addEventListener("pointercancel", (event) => {
+        if (event.pointerId !== sprintPointerId) return;
+
+        sprintPointerId = null;
+        setSprintPressed(false);
+    });
+
+    sprintButton.addEventListener("lostpointercapture", () => {
+        sprintPointerId = null;
+        setSprintPressed(false);
+    });
+}
 
 // ======================================
 // THIRD-PERSON CAMERA FOLLOW
