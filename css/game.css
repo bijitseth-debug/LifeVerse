@@ -67,22 +67,6 @@ button:active {
     display: flex;
 }
 
-            <div id="left-controls">
-
-                <button id="sprint-button"
-                        type="button">
-                    SPRINT
-                </button>
-
-                <div id="virtual-joystick"
-                     aria-label="Movement joystick">
-                    <div id="joystick-knob"></div>
-                </div>
-
-            </div>
-    margin-bottom: 16px;
-}
-
 .orientation-content h1 {
     color: var(--accent);
     font-size: 25px;
