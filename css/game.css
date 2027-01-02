@@ -263,6 +263,23 @@ button:active {
     pointer-events: auto;
     touch-action: none;
 }
+/* SPRINT button */
+
+#sprint-button {
+    width: 100px;
+    height: 42px;
+    flex-shrink: 0;
+    font-size: 12px;
+    letter-spacing: 1px;
+    pointer-events: auto;
+    touch-action: none;
+}
+
+#sprint-button.pressed {
+    border-color: var(--accent);
+    background: rgba(2, 249, 253, 0.3);
+    box-shadow: 0 0 16px rgba(2, 249, 253, 0.35);
+}
 
 #joystick-knob {
     position: absolute;
