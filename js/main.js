@@ -277,6 +277,7 @@ function loadPlayerCharacter() {
 // CHARACTER ANIMATION CONTROLLER
 // ======================================
 
+
 function playCharacterAnimation(name, fadeDuration = 0.2) {
     if (!characterLoaded || !animationMixer) return;
 
@@ -287,20 +288,80 @@ function playCharacterAnimation(name, fadeDuration = 0.2) {
         return;
     }
 
+    const priorities = {
+        idle: 0,
+        walk: 0,
+        run: 0,
+        sprint: 0,
+        jump: 2,
+        landing: 2,
+        wave: 2,
+        pickUpObject: 2,
+        sitDown: 3,
+        sittingIdle: 3,
+        standUp: 3
+    };
+
+    const loopingAnimations = [
+        "idle",
+        "walk",
+        "run",
+        "sprint",
+        "sittingIdle"
+    ];
+
+    const nextPriority = priorities[name] ?? 0;
+    const currentPriority =
+        playCharacterAnimation.currentPriority ?? -1;
+
+    if (
+        activeAnimation &&
+        activeAnimation.isRunning() &&
+        nextPriority < currentPriority
+    ) {
+        return;
+    }
+
     const nextAction = animationMixer.clipAction(clip);
 
     if (activeAnimation === nextAction) return;
+
+    if (!playCharacterAnimation.listenerMixer) {
+        animationMixer.addEventListener("finished", (event) => {
+            if (activeAnimation === event.action) {
+                event.action.fadeOut(0.15);
+                activeAnimation = null;
+                playCharacterAnimation.currentName = null;
+                playCharacterAnimation.currentPriority = -1;
+            }
+        });
+
+        playCharacterAnimation.listenerMixer = animationMixer;
+    }
 
     if (activeAnimation) {
         activeAnimation.fadeOut(fadeDuration);
     }
 
+    const shouldLoop = loopingAnimations.includes(name);
+
     nextAction.reset();
+    nextAction.enabled = true;
+    nextAction.setEffectiveTimeScale(1);
+    nextAction.setLoop(
+        shouldLoop ? THREE.LoopRepeat : THREE.LoopOnce,
+        shouldLoop ? Infinity : 1
+    );
+    nextAction.clampWhenFinished = !shouldLoop;
+
     nextAction.fadeIn(fadeDuration);
     nextAction.play();
 
     activeAnimation = nextAction;
+    playCharacterAnimation.currentName = name;
+    playCharacterAnimation.currentPriority = nextPriority;
 }
+
 // ======================================
 // TEMPORARY TEST WORLD
 // ======================================
