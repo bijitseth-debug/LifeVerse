@@ -786,7 +786,7 @@ function startGame() {
         setupCameraControls();
         setupActionButton();
         loadPlayerCharacter();
-
+        setupSprintButton();
         updateLoadingProgress(100);
 
         updateCamera(1 / 60);
