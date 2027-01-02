@@ -17,6 +17,7 @@ const joystickKnob = document.getElementById("joystick-knob");
 
 const cameraTouchArea = document.getElementById("camera-touch-area");
 const actionButton = document.getElementById("action-button");
+const sprintButton = document.getElementById("sprint-button");
 
 let scene;
 let camera;
