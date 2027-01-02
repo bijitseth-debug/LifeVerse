@@ -229,13 +229,15 @@ gltf.animations.forEach((clip) => {
     const name = clip.name.toLowerCase();
     const normalizedName = name.replace(/[^a-z]/g, "");
 
-    if (normalizedName.includes("sittingidle")) {
+    if (normalizedName.includes("sittingidle") ||
+        normalizedName.includes("seated")) {
         characterAnimations.sittingIdle = clip;
     } else if (normalizedName.includes("sitdown")) {
         characterAnimations.sitDown = clip;
     } else if (normalizedName.includes("standup")) {
         characterAnimations.standUp = clip;
-    } else if (normalizedName.includes("pickupobject")) {
+    } else if (normalizedName.includes("pickupobject") ||
+               normalizedName.includes("pickupfromtable")) {
         characterAnimations.pickUpObject = clip;
     } else if (normalizedName.includes("landing")) {
         characterAnimations.landing = clip;
@@ -243,7 +245,8 @@ gltf.animations.forEach((clip) => {
         characterAnimations.jump = clip;
     } else if (normalizedName.includes("sprint")) {
         characterAnimations.sprint = clip;
-    } else if (normalizedName.includes("run")) {
+    } else if (normalizedName.includes("run") ||
+               normalizedName.includes("jog")) {
         characterAnimations.run = clip;
     } else if (normalizedName.includes("walk")) {
         characterAnimations.walk = clip;
