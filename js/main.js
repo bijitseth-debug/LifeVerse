@@ -293,7 +293,7 @@ diagnosticPanel.style.cssText = `
 document.body.appendChild(diagnosticPanel);
 
 resolve(true);
-
+            },
             (progress) => {
                 if (progress.total > 0) {
                     const percentage =
