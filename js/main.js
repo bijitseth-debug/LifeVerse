@@ -224,21 +224,36 @@ function loadPlayerCharacter() {
                     playerCharacter
                 );
 
-                gltf.animations.forEach((clip) => {
-                    const name = clip.name.toLowerCase();
+                
+gltf.animations.forEach((clip) => {
+    const name = clip.name.toLowerCase();
+    const normalizedName = name.replace(/[^a-z]/g, "");
 
-                    if (name.includes("idle")) {
-                        characterAnimations.idle = clip;
-                    } else if (name.includes("walk")) {
-                        characterAnimations.walk = clip;
-                    } else if (name.includes("sprint")) {
-                        characterAnimations.sprint = clip;
-                    } else if (name.includes("run")) {
-                        characterAnimations.run = clip;
-                    } else if (name.includes("jump")) {
-                        characterAnimations.jump = clip;
-                    }
-                });
+    if (normalizedName.includes("sittingidle")) {
+        characterAnimations.sittingIdle = clip;
+    } else if (normalizedName.includes("sitdown")) {
+        characterAnimations.sitDown = clip;
+    } else if (normalizedName.includes("standup")) {
+        characterAnimations.standUp = clip;
+    } else if (normalizedName.includes("pickupobject")) {
+        characterAnimations.pickUpObject = clip;
+    } else if (normalizedName.includes("landing")) {
+        characterAnimations.landing = clip;
+    } else if (normalizedName.includes("jump")) {
+        characterAnimations.jump = clip;
+    } else if (normalizedName.includes("sprint")) {
+        characterAnimations.sprint = clip;
+    } else if (normalizedName.includes("run")) {
+        characterAnimations.run = clip;
+    } else if (normalizedName.includes("walk")) {
+        characterAnimations.walk = clip;
+    } else if (normalizedName.includes("wave")) {
+        characterAnimations.wave = clip;
+    } else if (normalizedName.includes("idle")) {
+        characterAnimations.idle = clip;
+    }
+});
+                
 
                 characterLoaded = true;
                 playCharacterAnimation("idle");
